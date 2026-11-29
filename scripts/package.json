@@ -1,0 +1,11 @@
+{
+  "name": "marianville-student-account-provisioner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "provision:students": "node scripts/provision-students.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}
