@@ -41,14 +41,50 @@
       : `<section class="group receipt"><h2>School fee receipt</h2><p>Not uploaded</p></section>`;
     const name = record.student_name || [formData.givenName, formData.surname].filter(Boolean).join(' ') || record.student_id || 'Student submission';
     const updated = record.updated_at ? new Date(record.updated_at).toLocaleString() : '';
-    const signatureSection = `<section class="group signatures"><h2>Signatures</h2><p>Signatures to be completed in person. By signing, the parties confirm the information provided in this registration.</p><div class="signature-grid">
+    const signatureSection = `<section class="group signatures"><h2>Signatures</h2><p class="signature-note">To be completed in person. By signing, the parties confirm the information provided in this registration.</p><div class="signature-grid">
       <div class="signature"><span class="signature-line"></span><strong>Parent / guardian</strong><small>Name: ______________________________</small><small>Date: __________________</small></div>
       <div class="signature"><span class="signature-line"></span><strong>School signatory</strong><small>Name / title: ________________________</small><small>Date: __________________</small></div>
     </div></section>`;
 
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(name)} — Student submission</title><style>
-      *{box-sizing:border-box}body{margin:0;background:#f4f1ed;color:#26232a;font:16px/1.55 Arial,sans-serif}.toolbar{max-width:900px;margin:24px auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:6px;padding:12px 18px;background:#681d35;color:white;font:600 15px Arial,sans-serif;cursor:pointer}.toolbar a{color:#681d35}.sheet{max-width:900px;margin:0 auto 36px;padding:44px 52px;background:#fff;box-shadow:0 4px 24px #251b1b18}.school{color:#681d35;font-size:12px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}.heading{border-bottom:2px solid #e4b34f;padding:0 0 22px;margin-bottom:26px}.heading h1{margin:8px 0}.heading p{margin:4px 0}.group{margin:0 0 26px;break-inside:avoid}.group h2{color:#681d35;font-size:18px;border-bottom:1px solid #e5dfe0;padding-bottom:7px}.group dl{margin:0}.field{display:grid;grid-template-columns:minmax(180px,35%) 1fr;gap:14px;padding:7px 0;border-bottom:1px solid #eee}.field dt{font-weight:bold}.field dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.note{font-size:13px;color:#625b60}.signature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:30px}.signature{display:flex;flex-direction:column;gap:8px}.signature-line{height:34px;border-bottom:1px solid #26232a}.signature small{font-size:13px}.footer{border-top:1px solid #ddd;padding-top:14px;color:#625b60;font-size:12px}@media(max-width:600px){.sheet{padding:24px 18px}.toolbar{margin:14px 18px}.field{grid-template-columns:1fr;gap:2px}.signature-grid{grid-template-columns:1fr}}@media print{body{background:#fff}.toolbar{display:none}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.group,.signatures{break-inside:avoid;page-break-inside:avoid}a{color:inherit;text-decoration:none}}
-      </style></head><body><div class="toolbar"><a href="javascript:window.close()">← Close submission</a><button type="button" onclick="window.print()">Print / Save as PDF</button></div><main class="sheet"><header class="heading"><div class="school">Marianville Secondary School · Confidential student record</div><h1>${escapeHtml(name)}</h1><p>Student ID: ${escapeHtml(record.student_id || '—')}</p>${updated ? `<p>Last updated: ${escapeHtml(updated)}</p>` : ''}</header>${sections || '<p class="empty">No submission details have been entered.</p>'}${otherSection}${receiptSection}${signatureSection}<footer class="footer">Confidential — for authorized school staff only.</footer></main></body></html>`;
+      :root{color-scheme:light;--maroon:#681d35;--gold:#d5a33e;--ink:#25232a;--muted:#625e63;--rule:#e5e0dc;--soft:#f7f5f2}
+      *{box-sizing:border-box}
+      body{margin:0;background:#eeeae6;color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .toolbar{width:min(100% - 32px,1080px);margin:22px auto 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+      .toolbar a{color:var(--maroon);font-weight:600;text-decoration:none}.toolbar a:hover{text-decoration:underline}
+      .toolbar button{border:0;border-radius:6px;padding:11px 17px;background:var(--maroon);color:#fff;font:600 14px Arial,sans-serif;cursor:pointer}
+      .sheet{width:min(100% - 32px,1080px);min-height:calc(100vh - 90px);margin:0 auto 30px;padding:42px 48px;background:#fff;box-shadow:0 3px 20px #211a1a14}
+      .heading{position:relative;padding:0 0 20px 18px;margin:0 0 22px;border-bottom:2px solid var(--gold)}
+      .heading:before{content:"";position:absolute;left:0;top:2px;bottom:20px;width:5px;border-radius:3px;background:var(--maroon)}
+      .school{color:var(--maroon);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+      .heading h1{margin:6px 0 7px;font:700 29px/1.18 Georgia,"Times New Roman",serif;color:#29232a}
+      .record-meta{display:flex;flex-wrap:wrap;gap:5px 24px;color:var(--muted);font-size:12px}.record-meta strong{color:var(--ink)}
+      .group{margin:0 0 20px;break-inside:avoid;page-break-inside:avoid}
+      .group h2{margin:0 0 10px;padding:0 0 6px;border-bottom:1px solid var(--rule);color:var(--maroon);font:700 15px/1.25 Georgia,"Times New Roman",serif;letter-spacing:.01em}
+      .group dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0;margin:0}
+      .field{min-width:0;padding:7px 0 8px;border-bottom:1px solid #efedeb;break-inside:avoid;page-break-inside:avoid}
+      .field dt{margin:0 0 2px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.035em;text-transform:uppercase}
+      .field dd{margin:0;color:var(--ink);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+      .receipt p{margin:7px 0}.receipt a{color:var(--maroon);overflow-wrap:anywhere}.note,.signature-note{color:var(--muted);font-size:11px}
+      .signature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin:24px 4px 4px}
+      .signature{display:flex;flex-direction:column;gap:5px;font-size:12px}.signature-line{height:27px;border-bottom:1px solid #38343a;margin-bottom:3px}.signature small{font-size:11px;color:var(--muted)}
+      .footer{margin-top:24px;padding-top:10px;border-top:1px solid var(--rule);color:var(--muted);font-size:10px}
+      .empty{color:var(--muted)}
+      @media(max-width:680px){.sheet{padding:28px 22px}.heading h1{font-size:25px}.group dl{grid-template-columns:1fr}.signature-grid{gap:26px}}
+      @page{size:A4 portrait;margin:13mm}
+      @media print{
+        body{background:#fff;font-size:10pt}
+        .toolbar{display:none!important}
+        .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
+        .heading{margin-bottom:16px;padding-bottom:14px}.heading:before{bottom:14px}.heading h1{font-size:23pt}
+        .record-meta{font-size:9pt}.group{margin-bottom:14px}.group h2{font-size:12pt;margin-bottom:7px}
+        .group dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+        .field{padding:5px 0 6px}.field dt{font-size:8pt}.field dd{font-size:10pt}
+        .signature-grid{gap:36px;margin-top:18px}.signature{font-size:10pt}.signature small{font-size:9pt}
+        .footer{margin-top:16px}
+        a{color:inherit;text-decoration:none}
+      }
+    </style></head><body><div class="toolbar"><a href="javascript:window.close()">← Close submission</a><button type="button" onclick="window.print()">Print / Save as PDF</button></div><main class="sheet"><header class="heading"><div class="school">Marianville Secondary School · Confidential student record</div><h1>${escapeHtml(name)}</h1><div class="record-meta"><span><strong>Student ID:</strong> ${escapeHtml(record.student_id || '—')}</span>${updated ? `<span><strong>Last updated:</strong> ${escapeHtml(updated)}</span>` : ''}</div></header>${sections || '<p class="empty">No submission details have been entered.</p>'}${otherSection}${receiptSection}${signatureSection}<footer class="footer">Confidential — for authorized school staff only.</footer></main></body></html>`;
   }
 
   window.viewRecord = async record => {
